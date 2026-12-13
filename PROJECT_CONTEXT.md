@@ -224,7 +224,7 @@ Public comments, resident posts, reactions, friends, sharing, groups, family hel
 
 ## 11. Open decisions (don't assume answers)
 
-- [ ] **Tech stack:** nothing chosen yet (frontend, mobile, desktop, backend, database, real-time, push, monorepo tooling, monitoring, testing, deployment). Each choice needs a justification and at least one alternative considered.
+- [x] **Tech stack:** done (phase 1). See ADR-0001 to ADR-0015 in `docs/adr/` and the decision log.
 - [ ] **Follows:** keep the follow feature, or rely on barangay targeting only?
 - [ ] **Office routing:** which offices each module routes to (for example MSWDO, engineering, MDRRMO, treasurer).
 - [ ] **Tagline** for MayPaki.
@@ -280,3 +280,18 @@ Public comments, resident posts, reactions, friends, sharing, groups, family hel
 | The admin holds both system and content authority | ⚠️ Risk |
 | Don't claim the app speeds up approvals; it improves visibility, routing and accountability | ⚠️ Honesty constraint |
 | Emergency hotlines must be shown, never replaced | ⚠️ Safety constraint |
+| Language: TypeScript everywhere, using the React family (ADR-0001) | ✅ Approved |
+| Monorepo: pnpm workspaces and Turborepo (ADR-0002) | ✅ Approved |
+| Web: Vite and React single-page app (ADR-0003) | ✅ Approved |
+| Mobile: Expo, with EAS cloud builds for iOS (ADR-0004) | ✅ Approved |
+| Desktop: Electron wrapping the web build (ADR-0005) | ✅ Approved |
+| Backend: Fastify, as one long-running Node.js process (ADR-0006) | ✅ Approved |
+| Database: PostgreSQL (ADR-0007) | ✅ Approved |
+| Database access: Drizzle ORM (ADR-0008) | ✅ Approved |
+| Authentication: Better Auth inside the backend, using our own Postgres (ADR-0009) | ✅ Approved |
+| Real-time: Socket.IO, with rooms per conversation and office queue (ADR-0010) | ✅ Approved |
+| Push: Expo Push Service for mobile, Web Push for browsers; Electron uses native notifications over Socket.IO (ADR-0011) | ✅ Approved |
+| Shared UI: shadcn/ui (web and desktop) plus React Native Reusables (mobile), with shared design tokens (ADR-0012) | ✅ Approved |
+| Monitoring: pino logs, Sentry errors, `/health` and `/ready` endpoints, UptimeRobot (ADR-0013) | ✅ Approved |
+| Testing: Vitest (backend integration tests on real Postgres, shared packages, web), Playwright end-to-end tests, jest-expo on mobile (ADR-0014) | ✅ Approved |
+| Deployment (free tier, not production): Render web service serving the API and web build from one origin, Neon Postgres, UptimeRobot as keep-alive, EAS for mobile, GitHub Releases for desktop (ADR-0015) | ✅ Approved |
