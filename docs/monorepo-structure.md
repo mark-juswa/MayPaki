@@ -62,10 +62,11 @@ maypaki/
 │   │       └── domain.ts         # Shared enums: roles, statuses, modules, platforms
 │   ├── api-client/               # Typed REST and Socket.IO client used by web, desktop and mobile
 │   ├── ui-tokens/                # Colors, spacing, radii, typography as TS values + CSS variables (ADR-0012)
-│   └── config/                   # Shared tsconfig bases and ESLint config
+│   └── config/                   # Shared tsconfig bases
 │
 ├── docs/                         # Part 1 deliverables: architecture, ADRs, ERD, API, sequences, monitoring
 ├── .github/workflows/ci.yml      # Install, lint, typecheck, test (with a Postgres service container)
+├── biome.json                    # The one lint and format config for every workspace (ADR-0017)
 ├── docker-compose.yml            # Local Postgres for development and integration tests
 ├── pnpm-workspace.yaml           # Declares apps/* and packages/* as workspaces
 ├── turbo.json                    # Task pipeline: build, dev, lint, typecheck, test
@@ -133,7 +134,7 @@ Design values are shared, components aren't (ADR-0012). Both Tailwind configs im
 
 ### `packages/config/`: shared tooling settings
 
-One base `tsconfig` and one ESLint config, extended by every app and package, so strictness rules don't drift between targets.
+One base `tsconfig`, extended by every app and package, so TypeScript strictness doesn't drift between targets. Lint and format rules don't live here: they are in the root `biome.json`, which covers every workspace without being extended (ADR-0017). Naming rules are in `docs/conventions.md`.
 
 ### Root files
 

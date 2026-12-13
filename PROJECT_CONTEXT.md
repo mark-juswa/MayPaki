@@ -240,7 +240,7 @@ Public comments, resident posts, reactions, friends, sharing, groups, family hel
 - [x] **API and real-time event design:** done (phase 5). See `docs/api.md` and `docs/realtime-events.md`.
 - [x] **Sequence diagrams:** done (phase 6). See `docs/sequence-diagrams.md`.
 - [x] **Monitoring plan:** done (phase 7). See `docs/monitoring.md`.
-- [ ] **README:** not done yet.
+- [x] **README and conventions:** done. See `README.md` and `docs/conventions.md`. Part 1 deliverables are complete; the Hello World scaffold (bonus) is not started.
 
 ---
 
@@ -323,3 +323,5 @@ Public comments, resident posts, reactions, friends, sharing, groups, family hel
 | Sequence diagrams: 13 flows covering auth (web cookie, Expo and Electron bearer tokens, sliding sessions, revocation, socket auth), messaging (send, photo, reconnect, claim race) and notifications (push registration, delivery and dead tokens, barangay broadcast, clock); see `docs/sequence-diagrams.md` | ✅ Approved |
 | Push payloads carry no message bodies, only a short status line and the request ID, because they pass through Apple, Google and browser vendors and show on lock screens | ✅ Approved |
 | Monitoring plan: named log events with a shared request ID across logs, error responses and Sentry; expected errors (4xx) stay out of Sentry; Render's health check uses `/health`; UptimeRobot pings `/health` every 5 minutes and `/ready` every 60 minutes so Neon can still suspend; see `docs/monitoring.md` | ✅ Approved |
+| Lint and format: **Biome**, one root `biome.json`, because it is one tool and one config for everything (ADR-0017) | ✅ Approved |
+| Naming conventions: `docs/conventions.md` (kebab-case files, snake_case database, camelCase JSON, `noun:action` socket events, `@maypaki/*` packages) | ✅ Approved |
