@@ -1,32 +1,22 @@
 # MayPaki
 
-**You filed a request at the municipal hall three weeks ago. Has anyone read it?**
+## The problem
 
-For most Filipinos, there's no way to know.
+In many Philippine municipalities, asking the local government for help still means going in person, waiting in line, and hoping someone follows up. Residents line up for medical, burial or educational assistance, sometimes from before dawn, only to be told they're missing a document and must come back another day. Community concerns such as a clogged canal, a damaged road or uncollected garbage are written in a logbook or dropped in a box, and the resident never hears what happened to them. Meanwhile, fake Facebook pages posing as official sources spread false announcements, such as class suspensions, and residents have no quick way to check what is real.
 
-- **Lola Rosa** lines up before dawn for medical assistance, only to learn she's missing one document. She goes home and lines up again next week.
-- **Jun** reports a clogged canal after every heavy rain. It goes into a logbook, and the canal overflows again.
-- **Maria** keeps her child home because a fake Facebook page announced that classes were suspended. They weren't.
+These aren't isolated cases. Slow action and unclear procedures have been among the most common complaints to the national 8888 hotline since it opened in 2016, and slow local processing is still a top complaint to the Anti-Red Tape Authority. The law already sets a standard: the Ease of Doing Business Act (RA 11032) requires every government office, down to the barangay, to run a public assistance and complaints desk and to act on feedback within 3, 7 or 20 working days. In practice, many of these desks still run on paper. When a deadline is missed, nobody notices: not the resident, and not the municipality.
 
-These aren't rare cases:
+All of these problems share one root cause: **requests are invisible.** Residents can't see what is happening to their request, and they can't easily reach the person responsible for it. Offices may care, but without a record that everyone can see, there's no way for an office to show it, or for a resident to know it.
 
-- **Slow action and unclear procedures** have been among the most common complaints to the national 8888 hotline since it opened in 2016.
-- **Slow local processing** is still a top complaint to the Anti-Red Tape Authority.
-- **The law already promises better.** The Ease of Doing Business Act (RA 11032) requires every government office, down to the barangay, to act on public feedback within **3, 7 or 20 working days**.
-- **Nobody can see that deadline.** Many complaint desks still run on logbooks and drop boxes, so when an office misses it, no one notices: not the resident, not the municipality.
+## The proposed solution
 
-The real problem isn't that offices don't care. It's that **requests are invisible.** Residents can't see what's happening to their request, and they can't reach the right person to ask.
+**MayPaki turns every request into a visible, owned and time-bound conversation between a resident and the office responsible for it.**
 
-## What MayPaki does
+A resident files a request from their phone or browser, whether it's for assistance, a community concern, or a simple question to an office. The request goes directly to the office that handles that service, so the resident no longer has to guess which desk to visit. It opens a live conversation with that office's staff: the resident sees when the office is online, gets replies in real time, and can confirm the requirements *before* making the trip to the municipal hall.
 
-**MayPaki makes every request visible, owned and on the clock.**
+Every request also carries a countdown to its legal deadline under RA 11032. A staff member claims the request, so it always has an owner. If no one acts as the deadline approaches, the system alerts the administrator automatically, and once the deadline passes, the request is flagged as overdue until someone handles it. Every status change is recorded, and the resident is notified at each step, so they always know where their request stands. To counter misinformation, residents can also ask the municipality directly whether an announcement is official, and verified advisories are sent only to the barangays they affect.
 
-- **One place to ask.** A resident files a request from their phone or browser. It goes straight to the office responsible, with no guessing which desk to visit.
-- **A live conversation, not a drop box.** The resident chats with office staff in real time, sees when the office is online, and confirms the requirements *before* making the trip.
-- **A deadline everyone can see.** Every request shows a countdown to its legal deadline. If an office goes quiet, the admin is alerted automatically. Past the deadline, the request is flagged Overdue until someone acts.
-- **One trusted source.** "Is this official?" lets residents check a rumor with the municipality directly. Verified advisories reach only the barangays they affect.
-
-Residents always know where their request stands. Offices can prove they acted. MayPaki doesn't promise faster approvals. It makes sure no request is forgotten.
+MayPaki does not promise faster approvals. It makes sure that no request is forgotten: residents can see that they were heard, and offices can prove that they acted.
 
 > **Why "MayPaki"?** "Paki" is how Filipino requests begin ("paki-ayos", "paki-check"). "May paki" means "cares", the opposite of "wala akong paki" ("I don't care"). A local government that cares, and can show it.
 
