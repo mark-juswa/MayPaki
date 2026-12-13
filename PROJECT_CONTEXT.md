@@ -233,7 +233,8 @@ Public comments, resident posts, reactions, friends, sharing, groups, family hel
 - [ ] **Anonymous complaints:** allowed or not?
 - [ ] **Desktop justification:** the weakest requirement fit. Candidate arguments: an always-open workstation app, native system notifications, logging walk-in requests (also helps the digital divide). Not finalized.
 - [x] **System architecture:** done (phase 2). See `docs/architecture.md`.
-- [ ] **Monorepo structure, database schema, API and real-time event design:** not done yet.
+- [x] **Monorepo structure:** done (phase 3). See `docs/monorepo-structure.md`.
+- [ ] **Database schema, API and real-time event design:** not done yet.
 
 ---
 
@@ -299,3 +300,5 @@ Public comments, resident posts, reactions, friends, sharing, groups, family hel
 | Architecture: one Fastify process with logical components (auth, REST API, request engine, real-time gateway, notification dispatcher, accountability clock, health); see `docs/architecture.md` | ✅ Approved |
 | Writes go through REST; Socket.IO carries server events and typing only; write to Postgres first, then emit | ✅ Approved |
 | Claims use one conditional `UPDATE ... WHERE assignee_id IS NULL`; zero rows changed returns a conflict | ✅ Approved |
+| Monorepo: `apps/` (api, web, desktop, mobile) and `packages/` (contracts, api-client, ui-tokens, config); the database code lives in `apps/api`; see `docs/monorepo-structure.md` | ✅ Approved |
+| Backend splits `routes/` (HTTP) from `engine/` (business rules), so the clock and tests call the rules without HTTP | ✅ Approved |
