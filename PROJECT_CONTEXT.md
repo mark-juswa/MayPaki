@@ -2,7 +2,7 @@
 
 > **For AI coding assistants:** Read this whole file before writing any code. It describes what this project is, why it exists, what has been decided, and how the developer wants to work with you. When this file and a request conflict, ask the developer.
 
-Last updated: 2026-12-12
+Last updated: 2026-12-13
 
 ---
 
@@ -232,7 +232,8 @@ Public comments, resident posts, reactions, friends, sharing, groups, family hel
 - [ ] **Working days or calendar days** for deadlines.
 - [ ] **Anonymous complaints:** allowed or not?
 - [ ] **Desktop justification:** the weakest requirement fit. Candidate arguments: an always-open workstation app, native system notifications, logging walk-in requests (also helps the digital divide). Not finalized.
-- [ ] **Architecture, monorepo structure, database schema, API and real-time event design:** not done yet. Part 1 work starts here.
+- [x] **System architecture:** done (phase 2). See `docs/architecture.md`.
+- [ ] **Monorepo structure, database schema, API and real-time event design:** not done yet.
 
 ---
 
@@ -295,3 +296,6 @@ Public comments, resident posts, reactions, friends, sharing, groups, family hel
 | Monitoring: pino logs, Sentry errors, `/health` and `/ready` endpoints, UptimeRobot (ADR-0013) | ✅ Approved |
 | Testing: Vitest (backend integration tests on real Postgres, shared packages, web), Playwright end-to-end tests, jest-expo on mobile (ADR-0014) | ✅ Approved |
 | Deployment (free tier, not production): Render web service serving the API and web build from one origin, Neon Postgres, UptimeRobot as keep-alive, EAS for mobile, GitHub Releases for desktop (ADR-0015) | ✅ Approved |
+| Architecture: one Fastify process with logical components (auth, REST API, request engine, real-time gateway, notification dispatcher, accountability clock, health); see `docs/architecture.md` | ✅ Approved |
+| Writes go through REST; Socket.IO carries server events and typing only; write to Postgres first, then emit | ✅ Approved |
+| Claims use one conditional `UPDATE ... WHERE assignee_id IS NULL`; zero rows changed returns a conflict | ✅ Approved |
