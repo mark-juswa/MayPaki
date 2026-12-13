@@ -1,6 +1,6 @@
 # System architecture
 
-MayPaki is **one backend process, one database and three clients**. The backend is a single Fastify process on Render (ADR-0006, ADR-0015). Inside it there are several logical components, each with one job. They are shown as separate boxes so each responsibility is visible, but they deploy and scale together. There are no microservices.
+MayPaki is **one backend process, one database, one photo store and three clients**. The backend is a single Fastify process on Render (ADR-0006, ADR-0015). Inside it there are several logical components, each with one job. They are shown as separate boxes so each responsibility is visible, but they deploy and scale together. There are no microservices.
 
 ## Diagram
 
@@ -24,6 +24,7 @@ flowchart LR
     end
 
     DB[("Neon PostgreSQL<br/>via Drizzle")]
+    R2[("Cloudflare R2<br/>private photo bucket")]
 
     subgraph External["External services"]
         EXPO["Expo Push Service<br/>(APNs, FCM)"]
@@ -53,6 +54,8 @@ flowchart LR
     ENGINE -- SQL --> DB
     NOTIFY -- SQL --> DB
     HEALTH -- "SELECT 1 (/ready)" --> DB
+    ENGINE -- "presign URLs, HEAD size check (S3 API)" --> R2
+    Clients -- "HTTPS PUT / GET with presigned URL" --> R2
 
     NOTIFY -- "HTTPS, batches of 100" --> EXPO
     NOTIFY -- "HTTPS, VAPID-signed" --> WPUSH
@@ -85,10 +88,10 @@ All three clients share the API client, types and validation schemas from shared
 | **Static file server** (`@fastify/static`) | Serves the built web app, so the web app and API share one origin and cookie auth works without CORS (ADR-0015). | Nothing stateful. |
 | **Auth** (Better Auth, ADR-0009) | Registration, login, logout, session creation, refresh and revocation. Resolves who is calling and what role they have. | `user`, `session`, `account`, `verification` tables. |
 | **REST API** | The only entry point for writes. Validates input with schemas, checks authorization, calls the request engine, returns JSON. | Route definitions and the error format (phase 5). |
-| **Request engine** | The core domain: create a request, route it to an office, set its deadline from the service, change status, claim, assign, transfer, save messages, write status history. Enforces the rules in one place for every module. | Requests, conversations, members, messages, status history, offices, services, posts. |
+| **Request engine** | The core domain: create a request, route it to an office, set its deadline from the service, change status, claim, assign, transfer, save messages and their photo attachments, write status history. Issues presigned R2 URLs only to users allowed to see the conversation. Enforces the rules in one place for every module. | Requests, conversations, members, messages, attachments, status history, offices, services, posts. |
 | **Real-time gateway** (Socket.IO, ADR-0010) | Delivers events to connected clients: new messages, typing, office presence, queue updates, status changes. The server decides room membership after authenticating the socket. | Room membership and in-memory presence. Not a source of truth. |
 | **Notification dispatcher** | Turns a domain event into an in-app notification record, then pushes it to the user's devices. Deletes dead tokens (`DeviceNotRegistered`, `410 Gone`). Handles barangay-filtered broadcasts. | Notifications and push tokens. |
-| **Accountability clock** | A scheduled job inside the process that finds requests near or past their deadline, alerts the admin and marks them Overdue, through the request engine. | No tables of its own. |
+| **Accountability clock** | A scheduled job inside the process that finds requests near or past their deadline, alerts the admin and marks them Overdue, through the request engine. The same scheduler runs the daily cleanup of orphan photo uploads (ADR-0016). | No tables of its own. |
 | **Health endpoints** | `GET /health` (the process is alive) and `GET /ready` (the database answers). | Nothing. |
 
 ### Data
@@ -96,6 +99,7 @@ All three clients share the API client, types and validation schemas from shared
 | Component | Responsibility |
 |---|---|
 | **Neon PostgreSQL** (ADR-0007, ADR-0008) | The single source of truth for every entity. Accessed only by the backend, through Drizzle. |
+| **Cloudflare R2** (ADR-0016) | Stores photo files in a private bucket. Postgres holds only each photo's object key and metadata. Clients upload and download directly with short-lived presigned URLs, so image bytes never pass through Render. |
 
 ### External services
 
@@ -116,7 +120,8 @@ All three clients share the API client, types and validation schemas from shared
 4. **The server decides who sees what.** Authorization is checked in the REST API for every call and when the socket joins rooms. Residents join only their own conversations, staff join their office's queue and conversations, and the admin joins the admin room.
 5. **Claims are atomic.** A claim is one conditional `UPDATE ... WHERE assignee_id IS NULL`. If zero rows change, someone else claimed it first, and the API returns a conflict. No locks, no queue.
 6. **Push is best-effort, the Notifications tab is reliable.** Every notification is stored before it is pushed.
-7. **No personal data in logs or Sentry.** Message bodies and personal fields are redacted (pino `redact`, Sentry `beforeSend`) under the Data Privacy Act (ADR-0013).
+7. **Photos go straight between the client and R2.** The backend only signs URLs and checks size and type. It never streams image bytes (ADR-0016).
+8. **No personal data in logs or Sentry.** Message bodies and personal fields are redacted (pino `redact`, Sentry `beforeSend`) under the Data Privacy Act (ADR-0013).
 
 ## Tracing a user story: Jun reports a clogged canal
 
@@ -124,11 +129,11 @@ All three clients share the API client, types and validation schemas from shared
 2. The **request engine** routes the request to the engineering office, sets the deadline from the service, and saves the request, its conversation and Jun as a member to **Postgres**.
 3. After the commit, the **real-time gateway** emits a queue update to the engineering office room. Staff see it live in the **desktop app**, which shows a native notification.
 4. A staff member claims it (`POST` claim). The conditional update succeeds, and the staff member joins the conversation room.
-5. Staff reply asking for the exact location. The message is saved, then emitted to the conversation room. Jun's app is closed, so the **notification dispatcher** stores a notification and sends it through the **Expo Push Service**.
-6. Staff set the status to In progress, then Resolved. Each change writes status history and triggers a push.
-7. If nobody had acted, the **accountability clock** would have alerted the admin near the deadline and marked the request Overdue after it.
+5. Staff reply asking for the exact location. Jun answers with a photo of the canal: the app gets a presigned URL from the API, uploads the photo to **R2**, then sends the message with the photo's key.
+6. Each message is saved, then emitted to the conversation room. When Jun's app is closed, the **notification dispatcher** stores a notification and sends it through the **Expo Push Service**.
+7. Staff set the status to In progress, then Resolved. Each change writes status history and triggers a push.
+8. If nobody had acted, the **accountability clock** would have alerted the admin near the deadline and marked the request Overdue after it.
 
 ## Not yet in the diagram
 
-- **File storage for attachments.** Whether photos and documents are a Must or a Should is still undecided (PROJECT_CONTEXT section 11). If they are included, an object store (for example Cloudflare R2 or Supabase Storage) is added, with the API issuing upload URLs. Until then, requests are text only.
 - **Horizontal scaling.** One instance keeps presence in memory. More than one instance would need the Socket.IO Redis adapter and a single owner for the clock job (ADR-0010). Not needed now.

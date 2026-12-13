@@ -59,7 +59,7 @@ Moving a request to a different office, along with its conversation, with the co
 _Avoid_: Forward, reroute
 
 **Accountability clock**:
-The countdown from a request's submission to its legal deadline, which alerts the admin near the deadline and marks the request overdue after it.
+The countdown from a request's submission to its legal deadline, counted in working days (Monday to Friday), which alerts the admin near the deadline and marks the request overdue after it.
 _Avoid_: Timer, SLA
 
 ## Communication
@@ -71,6 +71,10 @@ _Avoid_: Chat, thread, inbox
 **Message**:
 A single entry in a conversation. Staff messages are sent as the office.
 _Avoid_: Reply, comment
+
+**Attachment**:
+A photo attached to a message, stored in the photo store and visible only to the conversation's members. Documents are not attachments.
+_Avoid_: File, upload, media
 
 **Post**:
 An official announcement published by staff or the admin on an office page, targeted to everyone or to specific barangays.

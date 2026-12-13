@@ -166,7 +166,7 @@ Every module runs on the **same flow**. A module is a different door into the sa
 
 **Office pages and official feed** (the announcements and directory modules; Facebook-inspired patterns)
 - Each office has a page with its services, requirements, posts and online status.
-- Residents follow offices and see their posts in a Home feed.
+- The Home feed shows every post targeted to "Everyone" or to the resident's barangay. There are no follows.
 - Only verified staff and admin accounts can post.
 
 **Accounts and security**
@@ -188,7 +188,7 @@ Every module runs on the **same flow**. A module is a different door into the sa
 - Past the deadline, the request is marked **Overdue** and stays visible until handled.
 - *Optional:* each office page shows its average response time. This may be politically sensitive, so it's not required.
 
-*Implementation note:* needs a scheduled background check. Whether deadlines count working days or calendar days (holidays add complexity) is not decided yet.
+*Implementation note:* needs a scheduled background check. Deadlines count working days, skipping Saturdays and Sundays (Asia/Manila time). The deadline is calculated once, when the request is created, and stored on it.
 
 **3. "Ask before you go"** (office directory and assistance modules)
 - Every service page lists its requirements, with a one-tap "Ask this office" button.
@@ -206,6 +206,8 @@ Every module runs on the **same flow**. A module is a different door into the sa
 ### 9.4 Deferred (future work)
 - **Scheduled visits:** staff assign a time slot for in-person visits, with a reminder push. Deferred because slots, capacity and rescheduling would blow the scope.
 - **Emergency and disaster support module** (see section 8).
+- **Hidden identity from staff:** a resident could hide their name from staff (the admin still sees it), for complaints about officials. Deferred because the name must be masked in every staff-facing view.
+- **Holidays in deadlines:** a `holidays` table so deadlines also skip public holidays. Until then a deadline near a holiday lands a day early.
 
 ### 9.5 Explicitly excluded (don't build)
 Public comments, resident posts, reactions, friends, sharing, groups, family helper accounts, payments, permit processing (the eBOSS system covers it), document or certificate generation, AI chatbots, SMS fallback, multiple municipalities, maps, tourism info, transparency reports and video calls.
@@ -225,20 +227,23 @@ Public comments, resident posts, reactions, friends, sharing, groups, family hel
 ## 11. Open decisions (don't assume answers)
 
 - [x] **Tech stack:** done (phase 1). See ADR-0001 to ADR-0015 in `docs/adr/` and the decision log.
-- [ ] **Follows:** keep the follow feature, or rely on barangay targeting only?
-- [ ] **Office routing:** which offices each module routes to (for example MSWDO, engineering, MDRRMO, treasurer).
+- [x] **Follows:** dropped. Barangay targeting only.
+- [x] **Office routing:** each request names a service, and the service's office receives it. Assistance goes to MSWDO, roads, drainage and streetlights to engineering, garbage to MENRO, inquiries to each office, verification to an "Office of the Administrator", advisories are MDRRMO posts.
 - [ ] **Tagline** for MayPaki.
-- [ ] **Attachments** (photos and documents): Must or Should? They add file storage to the architecture.
-- [ ] **Working days or calendar days** for deadlines.
-- [ ] **Anonymous complaints:** allowed or not?
+- [x] **Attachments:** photos only, stored in Cloudflare R2 (ADR-0016).
+- [x] **Working days or calendar days:** working days, skipping weekends only. Holidays are future work.
+- [x] **Anonymous complaints:** not allowed. Hiding the resident's name from staff is future work.
 - [ ] **Desktop justification:** the weakest requirement fit. Candidate arguments: an always-open workstation app, native system notifications, logging walk-in requests (also helps the digital divide). Not finalized.
 - [x] **System architecture:** done (phase 2). See `docs/architecture.md`.
 - [x] **Monorepo structure:** done (phase 3). See `docs/monorepo-structure.md`.
-- [ ] **Database schema, API and real-time event design:** not done yet.
+- [x] **Database schema:** done (phase 4). See `docs/database.md`.
+- [ ] **API and real-time event design:** not done yet.
 
 ---
 
-## 12. Data model (direction only, not final)
+## 12. Data model
+
+**Final schema: `docs/database.md`** (17 tables). The notes below were the starting direction.
 
 **Required entities:** Users, Sessions, Conversations (one per request), Conversation members (resident plus assigned staff; changes on transfer), Messages, Push tokens.
 
@@ -248,7 +253,6 @@ Public comments, resident posts, reactions, friends, sharing, groups, family hel
 - requests (with module category, status, deadline)
 - request status history
 - posts
-- follows (pending decision)
 - barangays (plus post targets)
 
 **Scope warning:** this is about seven extra entities, which is the limit. Modules must **not** add new tables. Design concerns to address: message pagination, indexes, growing message volume, and concurrent claims of the same request.
@@ -302,3 +306,11 @@ Public comments, resident posts, reactions, friends, sharing, groups, family hel
 | Claims use one conditional `UPDATE ... WHERE assignee_id IS NULL`; zero rows changed returns a conflict | ✅ Approved |
 | Monorepo: `apps/` (api, web, desktop, mobile) and `packages/` (contracts, api-client, ui-tokens, config); the database code lives in `apps/api`; see `docs/monorepo-structure.md` | ✅ Approved |
 | Backend splits `routes/` (HTTP) from `engine/` (business rules), so the clock and tests call the rules without HTTP | ✅ Approved |
+| Attachments: **photos only** (no documents) on requests and messages, because photos show the problem better than text. Documents such as medical records stay out to avoid storing sensitive data | ✅ Approved |
+| Photo storage: Cloudflare R2, private bucket, presigned URLs, because it has the most free space and keeps photo traffic off Render (ADR-0016) | ✅ Approved |
+| Follows: **dropped**. The Home feed shows posts targeted to everyone or the resident's barangay, because barangay targeting already filters what matters | ✅ Approved |
+| Deadlines: **working days, skipping weekends only**; holidays are future work, because it stays faithful to RA 11032 without a holidays table | ✅ Approved |
+| Anonymous complaints: **not allowed**; every request belongs to a logged-in resident, because it keeps every request tied to an owner | ✅ Approved |
+| Routing: a request names a **service**, and the service's office receives it. The admin's verification queue is a seeded "Office of the Administrator", because every request then gets an office automatically | ✅ Approved |
+| Schema: 17 tables (6 required, 2 more from Better Auth, 9 domain). Status history is generalized to `request_events` (status changes, claims, assignments, transfers); Overdue is derived from `due_at`, not stored; see `docs/database.md` | ✅ Approved |
+| Message pagination: keyset on `messages.id` (bigint), never `OFFSET`; retries deduplicated by `UNIQUE (sender_id, client_id)` | ✅ Approved |
