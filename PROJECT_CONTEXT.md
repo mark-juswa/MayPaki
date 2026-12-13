@@ -238,6 +238,8 @@ Public comments, resident posts, reactions, friends, sharing, groups, family hel
 - [x] **Monorepo structure:** done (phase 3). See `docs/monorepo-structure.md`.
 - [x] **Database schema:** done (phase 4). See `docs/database.md`.
 - [x] **API and real-time event design:** done (phase 5). See `docs/api.md` and `docs/realtime-events.md`.
+- [x] **Sequence diagrams:** done (phase 6). See `docs/sequence-diagrams.md`.
+- [ ] **Monitoring plan and README:** not done yet.
 
 ---
 
@@ -317,3 +319,5 @@ Public comments, resident posts, reactions, friends, sharing, groups, family hel
 | API: REST under `/api`, one error shape with stable `code`s, cursor pagination, `clientId` idempotency, `404` instead of `403` for records the caller may not see, additive-only changes instead of versioning; see `docs/api.md` | ✅ Approved |
 | Status transitions: claim moves Received to In progress; a resident reply moves Needs info back to In progress; the resident confirms Resolved to Closed or reopens it | ✅ Approved |
 | Real-time: server-chosen rooms (`user`, `barangay`, `office`, `admin`); conversation rooms only while open; no event replay, clients refetch over REST after reconnect; see `docs/realtime-events.md` | ✅ Approved |
+| Sequence diagrams: 13 flows covering auth (web cookie, Expo and Electron bearer tokens, sliding sessions, revocation, socket auth), messaging (send, photo, reconnect, claim race) and notifications (push registration, delivery and dead tokens, barangay broadcast, clock); see `docs/sequence-diagrams.md` | ✅ Approved |
+| Push payloads carry no message bodies, only a short status line and the request ID, because they pass through Apple, Google and browser vendors and show on lock screens | ✅ Approved |
