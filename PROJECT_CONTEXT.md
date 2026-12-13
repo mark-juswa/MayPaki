@@ -237,7 +237,7 @@ Public comments, resident posts, reactions, friends, sharing, groups, family hel
 - [x] **System architecture:** done (phase 2). See `docs/architecture.md`.
 - [x] **Monorepo structure:** done (phase 3). See `docs/monorepo-structure.md`.
 - [x] **Database schema:** done (phase 4). See `docs/database.md`.
-- [ ] **API and real-time event design:** not done yet.
+- [x] **API and real-time event design:** done (phase 5). See `docs/api.md` and `docs/realtime-events.md`.
 
 ---
 
@@ -314,3 +314,6 @@ Public comments, resident posts, reactions, friends, sharing, groups, family hel
 | Routing: a request names a **service**, and the service's office receives it. The admin's verification queue is a seeded "Office of the Administrator", because every request then gets an office automatically | ✅ Approved |
 | Schema: 17 tables (6 required, 2 more from Better Auth, 9 domain). Status history is generalized to `request_events` (status changes, claims, assignments, transfers); Overdue is derived from `due_at`, not stored; see `docs/database.md` | ✅ Approved |
 | Message pagination: keyset on `messages.id` (bigint), never `OFFSET`; retries deduplicated by `UNIQUE (sender_id, client_id)` | ✅ Approved |
+| API: REST under `/api`, one error shape with stable `code`s, cursor pagination, `clientId` idempotency, `404` instead of `403` for records the caller may not see, additive-only changes instead of versioning; see `docs/api.md` | ✅ Approved |
+| Status transitions: claim moves Received to In progress; a resident reply moves Needs info back to In progress; the resident confirms Resolved to Closed or reopens it | ✅ Approved |
+| Real-time: server-chosen rooms (`user`, `barangay`, `office`, `admin`); conversation rooms only while open; no event replay, clients refetch over REST after reconnect; see `docs/realtime-events.md` | ✅ Approved |

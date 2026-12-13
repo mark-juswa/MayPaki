@@ -117,7 +117,7 @@ All three clients share the API client, types and validation schemas from shared
 1. **Write to the database first, then emit.** A change is committed to Postgres before any Socket.IO event or push is sent. A client that missed events (offline, reconnected, cold start) fetches them over REST ("messages after ID X"). Real-time and push are only ways of delivering the change, never the record of it.
 2. **Writes go through REST and reads come through Socket.IO.** Sending a message, claiming, changing a status and transferring are REST calls, so they share one validation, authorization and error path. Socket.IO carries server-to-client events, plus typing indicators, which are short-lived and never stored.
 3. **Every module goes through the request engine.** Assistance, community concerns, verification requests and "Ask this office" are all request categories. No module gets its own routes, tables or flow (PROJECT_CONTEXT section 6).
-4. **The server decides who sees what.** Authorization is checked in the REST API for every call and when the socket joins rooms. Residents join only their own conversations, staff join their office's queue and conversations, and the admin joins the admin room.
+4. **The server decides who sees what.** Authorization is checked in the REST API for every call and when the socket joins rooms. Every user joins their own `user` room, residents their barangay room, staff their office room and the admin the admin room. A conversation room is joined only while that conversation is open on screen, and only after the same access check as REST (`docs/realtime-events.md`).
 5. **Claims are atomic.** A claim is one conditional `UPDATE ... WHERE assignee_id IS NULL`. If zero rows change, someone else claimed it first, and the API returns a conflict. No locks, no queue.
 6. **Push is best-effort, the Notifications tab is reliable.** Every notification is stored before it is pushed.
 7. **Photos go straight between the client and R2.** The backend only signs URLs and checks size and type. It never streams image bytes (ADR-0016).
@@ -128,7 +128,7 @@ All three clients share the API client, types and validation schemas from shared
 1. Jun submits a community concern on mobile: `POST` to the **REST API** with a bearer token. **Auth** identifies Jun as a resident.
 2. The **request engine** routes the request to the engineering office, sets the deadline from the service, and saves the request, its conversation and Jun as a member to **Postgres**.
 3. After the commit, the **real-time gateway** emits a queue update to the engineering office room. Staff see it live in the **desktop app**, which shows a native notification.
-4. A staff member claims it (`POST` claim). The conditional update succeeds, and the staff member joins the conversation room.
+4. A staff member claims it (`POST` claim). The conditional update succeeds, and the staff member becomes a conversation member.
 5. Staff reply asking for the exact location. Jun answers with a photo of the canal: the app gets a presigned URL from the API, uploads the photo to **R2**, then sends the message with the photo's key.
 6. Each message is saved, then emitted to the conversation room. When Jun's app is closed, the **notification dispatcher** stores a notification and sends it through the **Expo Push Service**.
 7. Staff set the status to In progress, then Resolved. Each change writes status history and triggers a push.
